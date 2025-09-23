@@ -46,6 +46,11 @@ loggers:
     level: WARNING
     propagate: False
 
+  watchfiles.main:
+    handlers: [console]
+    level: WARNING
+    propagate: False
+
 root:
   level: INFO
   handlers: [console]
