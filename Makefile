@@ -22,7 +22,7 @@ help:
 	@echo ""
 	@echo "  db-init     - 初始化数据库"
 	@echo "  db-migrate  - 运行数据库迁移"
-	@echo "  db-upgrade  - 升级数据库"
+	@echo "  db-upgrade  - 应用迁移到数据库"
 
 # 安装依赖
 install:
@@ -108,15 +108,15 @@ start:
 	if [ -z "$$HOST" ]; then HOST=0.0.0.0; fi; \
 	if [ -z "$$PORT" ]; then PORT=8000; fi; \
 	if command -v uv >/dev/null 2>&1; then \
-		uv run uvicorn app.main:app --host $$HOST --port $$PORT; \
+		uv run uvicorn main:app --host $$HOST --port $$PORT; \
 	else \
-		uvicorn app.main:app --host $$HOST --port $$PORT; \
+		uvicorn main:app --host $$HOST --port $$PORT; \
 	fi
 
 # 停止服务
 stop:
 	@echo "停止服务..."
-	pkill -f "uvicorn app.main:app" || true
+	pkill -f "uvicorn main:app" || true
 
 # 清理临时文件
 clean:

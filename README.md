@@ -36,10 +36,14 @@ rbac-template/
 │   ├── _base.py           # 基础模型
 │   ├── user.py            # 用户模型
 │   ├── operation_log.py   # 操作日志模型
-│   └── role.py            # 角色权限模型
+│   ├── permission.py      # 权限模型
+│   ├── user_role.py       # 用户角色模型
+│   └── role.py            # 角色模型
 ├── schemas/               # 数据验证模式
 │   ├── auth.py            # 认证相关模式
-│   ├── rbac.py            # RBAC 相关模式
+│   ├── permission.py      # 权限相关模式
+│   ├── user_role.py       # 用户角色相关模式
+│   ├── role.py            # 角色相关模式
 │   └── page.py            # 分页模式
 ├── utils/                 # 工具函数
 │   ├── rbac.py            # RBAC 权限装饰器
@@ -124,8 +128,10 @@ SECRET_KEY=your-secret-key-here
 # Redis 配置
 REDIS_URL=redis://:@localhost:6379/0
 
-# 应用配置
+# 应用配置 GENERATE_SCHEMAS 是否自动生成模型 推荐使用 aerich 手动迁移管理
 DEBUG=True
+GENERATE_SCHEMAS=False
+
 HOST=0.0.0.0
 PORT=8000
 ```
@@ -275,6 +281,9 @@ make test           # 运行测试
 make format         # 格式化代码
 make lint           # 代码检查
 make clean          # 清理临时文件
+make db-init        # 初始化数据库"
+make db-migrate     # 运行数据库迁移"
+make db-upgrade     # 应用迁移到数据库"
 ```
 
 ### 操作日志功能
