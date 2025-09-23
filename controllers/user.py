@@ -3,6 +3,7 @@ from typing import Optional
 
 from fastapi.exceptions import HTTPException
 
+from config import settings
 from core.crud import CRUDBase
 from models.user import User
 from schemas.auth import UserCreate, UserUpdate, JWTPayload
@@ -23,7 +24,7 @@ class UserController(CRUDBase[User, UserCreate, UserUpdate]):
         return obj
 
     async def update_last_login(self, user: User) -> None:
-        user.last_login = datetime.now()
+        user.last_login = datetime.now(settings.tz)
         await user.save()
 
     async def authenticate(self, username: str, password: str) -> Optional[User]:

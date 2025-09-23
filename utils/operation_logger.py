@@ -1,10 +1,3 @@
-#!/usr/bin/python
-# -*- coding: UTF-8 -*-
-# @author:anning
-# @email:anningforchina@gmail.com
-# @time:2025/08/22 15:00
-# @file:operation_logger.py
-
 import json
 from typing import Any, Dict, Optional
 from fastapi import Request

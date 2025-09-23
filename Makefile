@@ -165,9 +165,9 @@ lint:
 db-init:
 	@echo "初始化数据库迁移..."
 	@if command -v uv >/dev/null 2>&1; then \
-		uv run aerich init -t app.database.TORTOISE_ORM && uv run aerich init-db; \
+		uv run aerich init -t main.tortoise_config && uv run aerich init-db; \
 	else \
-		aerich init -t app.database.TORTOISE_ORM && aerich init-db; \
+		aerich init -t main.tortoise_config && aerich init-db; \
 	fi
 
 # 运行数据库迁移
@@ -179,9 +179,9 @@ db-migrate:
 		aerich migrate; \
 	fi
 
-# 升级数据库
+# 应用迁移到数据库
 db-upgrade:
-	@echo "升级数据库..."
+	@echo "应用迁移到数据库..."
 	@if command -v uv >/dev/null 2>&1; then \
 		uv run aerich upgrade; \
 	else \

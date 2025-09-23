@@ -27,7 +27,9 @@ class CRUDBase(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
     def __init__(self, model: Type[ModelType]):
         self.model = model
 
-    async def get(self, id: int, base_query: Optional[QuerySet] = None, **kwargs) -> ModelType:
+    async def get(
+        self, id: int, base_query: Optional[QuerySet] = None, **kwargs
+    ) -> ModelType:
         query_source = base_query if base_query is not None else self.model
         return await get_object_or_404(query_source, id=id, **kwargs)
 

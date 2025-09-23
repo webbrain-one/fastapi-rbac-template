@@ -113,7 +113,7 @@ class QueryBuilder:
         conditions = []
         for field in search_fields:
             # 支持json字段搜索
-            if '.' in field:
+            if "." in field:
                 json_field, json_key = field.split(".", 1)  # 拆分字段名和 JSON 键
                 conditions.append(Q(**{f"{json_field}__contains": {json_key: search}}))
                 continue

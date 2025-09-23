@@ -1,9 +1,11 @@
 from fastapi import HTTPException
+from tortoise.exceptions import IntegrityError
 
 from core.crud import CRUDBase
-from models.role import Role, Permission, UserRole
-from schemas.rbac import RoleCreate, RoleUpdate
-from tortoise.exceptions import IntegrityError
+from models.permission import Permission
+from models.role import Role
+from models.user_role import UserRole
+from schemas.role import RoleCreate, RoleUpdate
 
 
 class RoleController(CRUDBase[Role, RoleCreate, RoleUpdate]):
@@ -12,14 +14,14 @@ class RoleController(CRUDBase[Role, RoleCreate, RoleUpdate]):
 
     async def create_role(self, obj_in: RoleCreate) -> Role:
         try:
-            role_data = obj_in.model_dump(exclude={'permission_ids'})
+            role_data = obj_in.model_dump(exclude={"permission_ids"})
             role = await self.create(role_data)
 
             if obj_in.permission_ids:
                 permissions = await Permission.filter(id__in=obj_in.permission_ids)
                 await role.permissions.add(*permissions)
 
-            return await Role.get(id=role.id).prefetch_related('permissions')
+            return await Role.get(id=role.id).prefetch_related("permissions")
         except IntegrityError:
             raise HTTPException(status_code=400, detail="角色名称或代码已存在")
 
@@ -28,7 +30,7 @@ class RoleController(CRUDBase[Role, RoleCreate, RoleUpdate]):
         if not role:
             raise HTTPException(status_code=404, detail="角色不存在")
 
-        update_data = obj_in.model_dump(exclude_unset=True, exclude={'permission_ids'})
+        update_data = obj_in.model_dump(exclude_unset=True, exclude={"permission_ids"})
         if update_data:
             await role.update_from_dict(update_data)
             await role.save()
@@ -39,16 +41,18 @@ class RoleController(CRUDBase[Role, RoleCreate, RoleUpdate]):
                 permissions = await Permission.filter(id__in=obj_in.permission_ids)
                 await role.permissions.add(*permissions)
 
-        return await Role.get(id=role_id).prefetch_related('permissions')
+        return await Role.get(id=role_id).prefetch_related("permissions")
 
     async def get_role_with_permissions(self, role_id: int) -> Role:
-        role = await Role.get_or_none(id=role_id).prefetch_related('permissions')
+        role = await Role.get_or_none(id=role_id).prefetch_related("permissions")
         if not role:
             raise HTTPException(status_code=404, detail="角色不存在")
         return role
 
     async def list_roles(self, skip: int = 0, limit: int = 100) -> list[Role]:
-        return await Role.all().prefetch_related('permissions').offset(skip).limit(limit)
+        return (
+            await Role.all().prefetch_related("permissions").offset(skip).limit(limit)
+        )
 
     async def delete_role(self, role_id: int) -> bool:
         role = await Role.get_or_none(id=role_id)

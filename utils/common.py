@@ -5,6 +5,8 @@ from typing import TypeVar, Generic, Optional, Union, List
 
 from pydantic import BaseModel
 
+from config import settings
+
 DataT = TypeVar("DataT")
 
 
@@ -40,7 +42,7 @@ class PaginationResponse(BaseModel, Generic[DataT]):
 
 def generate_random_filename(extension=".png"):
     # 生成当前时间的时间戳
-    timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.datetime.now(settings.tz).strftime("%Y%m%d_%H%M%S")
 
     # 生成随机字符串
     random_str = "".join(random.choices(string.ascii_letters + string.digits, k=8))

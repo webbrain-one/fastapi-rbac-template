@@ -3,6 +3,7 @@ from tortoise.exceptions import DoesNotExist
 from tortoise.models import Model
 from tortoise.queryset import QuerySet
 
+
 async def get_object_or_404(model: QuerySet | Model, **kwargs):
     """Helper to get an object or raise HTTPException 404."""
     try:

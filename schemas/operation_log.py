@@ -1,10 +1,3 @@
-#!/usr/bin/python
-# -*- coding: UTF-8 -*-
-# @author:anning
-# @email:anningforchina@gmail.com
-# @time:2025/08/22 15:00
-# @file:operation_log.py
-
 from datetime import datetime
 from typing import Optional
 from pydantic import BaseModel, ConfigDict

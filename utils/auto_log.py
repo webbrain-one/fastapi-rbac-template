@@ -1,11 +1,5 @@
-#!/usr/bin/python
-# -*- coding: UTF-8 -*-
-# @author:anning
-# @email:anningforchina@gmail.com
-# @time:2025/08/22 16:00
-# @file:auto_log.py
-
 from typing import Optional, Any
+
 from fastapi import Request, Depends
 
 from core.deps import get_current_active_user

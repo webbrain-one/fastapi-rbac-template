@@ -1,6 +1,6 @@
 from core.crud import CRUDBase
-from models.role import Permission
-from schemas.rbac import PermissionCreate, PermissionUpdate
+from models.permission import Permission
+from schemas.permission import PermissionCreate, PermissionUpdate
 
 
 class PermissionController(CRUDBase[Permission, PermissionCreate, PermissionUpdate]):

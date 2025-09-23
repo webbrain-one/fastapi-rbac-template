@@ -1,10 +1,3 @@
-#!/usr/bin/python
-# -*- coding: UTF-8 -*-
-# @author:anning
-# @email:anningforchina@gmail.com
-# @time:2025/08/22 15:00
-# @file:operation_log.py
-
 from tortoise import fields
 
 from models._base import AbstractBaseModel

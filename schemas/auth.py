@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 from fastapi.security.utils import get_authorization_scheme_param
 from starlette import status
 
+
 class UserCreate(BaseModel):
     username: str = Field(..., description="用户名")
     password: str = Field(..., description="密码")
@@ -16,6 +17,7 @@ class UserCreate(BaseModel):
 class UserUpdate(BaseModel):
     nickname: Optional[str] = Field(None, description="昵称")
     avatar: Optional[str] = Field(None, description="头像")
+
 
 class JWTPayload(BaseModel):
     user_id: int
@@ -28,11 +30,13 @@ class JWTDecoder(JWTPayload):
     type: str
     exp: int
 
+
 class Token(BaseModel):
     access_token: str
     refresh_token: str
     expire: int
     token_type: str = "bearer"
+
 
 class UserResponse(BaseModel):
     id: int = Field(..., description="用户ID")
@@ -46,4 +50,3 @@ class UserResponse(BaseModel):
 
     class Config:
         from_attributes = True
-

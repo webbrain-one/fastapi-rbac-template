@@ -16,20 +16,36 @@ router = APIRouter()
 @router.post("/login", summary="后台登录登录", response_model=ResponseSchema[Token])
 async def login(login_data: OAuth2PasswordRequestForm = Depends()):
     user: User = await user_controller.authenticate(
-        username=login_data.username, 
-        password=login_data.password
+        username=login_data.username, password=login_data.password
     )
     await user_controller.update_last_login(user)
     login_timestamp = int(user.last_login.timestamp())
-    expire = datetime.utcnow() + timedelta(days=settings.ACCESS_TOKEN_EXPIRE_DAYS)
+    expire = datetime.now(settings.tz) + timedelta(days=settings.ACCESS_TOKEN_EXPIRE_DAYS)
     access_token = user_controller.create_token(
         token_type=TokenType.ACCESS,
-        data=JWTPayload(user_id=user.id, username=user.username, is_superuser=user.is_superuser, login_time=login_timestamp))
+        data=JWTPayload(
+            user_id=user.id,
+            username=user.username,
+            is_superuser=user.is_superuser,
+            login_time=login_timestamp,
+        ),
+    )
     refresh_token = user_controller.create_token(
         token_type=TokenType.REFRESH,
-        data=JWTPayload(user_id=user.id, username=user.username, is_superuser=user.is_superuser, login_time=login_timestamp))
-    return ResponseSchema(data=Token(access_token=access_token, refresh_token=refresh_token, expire=int(expire.timestamp())))
-
+        data=JWTPayload(
+            user_id=user.id,
+            username=user.username,
+            is_superuser=user.is_superuser,
+            login_time=login_timestamp,
+        ),
+    )
+    return ResponseSchema(
+        data=Token(
+            access_token=access_token,
+            refresh_token=refresh_token,
+            expire=int(expire.timestamp()),
+        )
+    )
 
 
 @router.post("/refresh", summary="刷新token", response_model=ResponseSchema[Token])
@@ -46,10 +62,27 @@ async def refresh(refresh_token: str):
     login_timestamp = int(user.last_login.timestamp())
     access_token = user_controller.create_token(
         token_type=TokenType.ACCESS,
-        data=JWTPayload(user_id=user.id, username=user.username, is_superuser=user.is_superuser, login_time=login_timestamp))
+        data=JWTPayload(
+            user_id=user.id,
+            username=user.username,
+            is_superuser=user.is_superuser,
+            login_time=login_timestamp,
+        ),
+    )
     refresh_token = user_controller.create_token(
         token_type=TokenType.REFRESH,
-        data=JWTPayload(user_id=user.id, username=user.username, is_superuser=user.is_superuser, login_time=login_timestamp))
+        data=JWTPayload(
+            user_id=user.id,
+            username=user.username,
+            is_superuser=user.is_superuser,
+            login_time=login_timestamp,
+        ),
+    )
 
-    return ResponseSchema(data=Token(access_token=access_token, refresh_token=refresh_token, expire=int(expire.timestamp())))
-
+    return ResponseSchema(
+        data=Token(
+            access_token=access_token,
+            refresh_token=refresh_token,
+            expire=int(expire.timestamp()),
+        )
+    )

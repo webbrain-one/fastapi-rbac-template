@@ -1,9 +1,3 @@
-#!/usr/bin/python
-# -*- coding: UTF-8 -*-
-# @author:anning
-# @email:anningforchina@gmail.com
-# @time:2025/08/22 16:00
-# @file:smart_log.py
 import importlib
 from functools import wraps
 from typing import Callable, Optional
@@ -83,7 +77,13 @@ def with_auto_log(module: str, table_name: Optional[str] = None):
                 # 根据操作类型记录日志
                 if auto_logger.action == "CREATE":
                     # 获取新创建的记录ID
-                    if hasattr(result, "data") and (hasattr(result.data, "id") or (isinstance(result.data, (list, tuple)) and any(hasattr(item, "id") for item in result.data))):
+                    if hasattr(result, "data") and (
+                        hasattr(result.data, "id")
+                        or (
+                            isinstance(result.data, (list, tuple))
+                            and any(hasattr(item, "id") for item in result.data)
+                        )
+                    ):
                         if isinstance(result.data, dict):
                             record_id = result.data.id
                         # 从kwargs中查找创建数据（Pydantic model）
@@ -95,7 +95,9 @@ def with_auto_log(module: str, table_name: Optional[str] = None):
                     else:
                         # 如果是自定义的一些接口，需要记录返回的message
                         if hasattr(result, "message"):
-                            await auto_logger.log_create(record_id, {"message": result.message})
+                            await auto_logger.log_create(
+                                record_id, {"message": result.message}
+                            )
 
                 elif auto_logger.action == "UPDATE" and record_id:
                     # 从kwargs中查找更新数据（Pydantic model）
@@ -107,7 +109,9 @@ def with_auto_log(module: str, table_name: Optional[str] = None):
                         else:
                             # 如果是自定义的一些接口，需要记录返回的message
                             if hasattr(result, "message"):
-                                await auto_logger.log_update(record_id, old_data, {"message": result.message})
+                                await auto_logger.log_update(
+                                    record_id, old_data, {"message": result.message}
+                                )
                 elif auto_logger.action == "DELETE" and record_id and old_data:
                     await auto_logger.log_delete(record_id, old_data)
 

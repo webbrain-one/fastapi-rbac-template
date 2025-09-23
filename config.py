@@ -1,4 +1,6 @@
 import os
+from zoneinfo import ZoneInfo
+
 import dotenv
 
 dotenv.load_dotenv()
@@ -21,6 +23,7 @@ class Settings:
     APP_DESC: str = "RBAC 模版，基于 FastAPI + Tortoise ORM + JWT 实现的 RBAC 系统"
     VERSION: str = "1.0.0"
     DEBUG: bool = os.getenv("DEBUG", "True").lower() == "true"
+    GENERATE_SCHEMAS: bool = os.getenv("GENERATE_SCHEMAS", "True").lower() == "true"
 
     # CORS配置
     ALLOWED_HOSTS: list = ["*"]
@@ -32,5 +35,10 @@ class Settings:
 
     # redis配置
     REDIS_URL: str = os.getenv("REDIS_URL", "redis://:@localhost:6379/0")
+
+    # 时区配置
+    TIMEZONE = "Asia/Shanghai"
+    tz = ZoneInfo(TIMEZONE)
+
 
 settings = Settings()
