@@ -20,7 +20,9 @@ async def login(login_data: OAuth2PasswordRequestForm = Depends()):
     )
     await user_controller.update_last_login(user)
     login_timestamp = int(user.last_login.timestamp())
-    expire = datetime.now(settings.tz) + timedelta(days=settings.ACCESS_TOKEN_EXPIRE_DAYS)
+    expire = datetime.now(settings.tz) + timedelta(
+        days=settings.ACCESS_TOKEN_EXPIRE_DAYS
+    )
     access_token = user_controller.create_token(
         token_type=TokenType.ACCESS,
         data=JWTPayload(
@@ -56,7 +58,9 @@ async def refresh(refresh_token: str):
     user = await User.filter(id=user_id).first()
     if not user:
         raise HTTPException(status_code=401, detail="用户不存在")
-    expire = datetime.utcnow() + timedelta(days=settings.ACCESS_TOKEN_EXPIRE_DAYS)
+    expire = datetime.now(settings.tz) + timedelta(
+        days=settings.ACCESS_TOKEN_EXPIRE_DAYS
+    )
 
     await user_controller.update_last_login(user)
     login_timestamp = int(user.last_login.timestamp())

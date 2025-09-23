@@ -89,9 +89,9 @@ dev:
 	if [ -z "$$HOST" ]; then HOST=0.0.0.0; fi; \
 	if [ -z "$$PORT" ]; then PORT=8000; fi; \
 	if command -v uv >/dev/null 2>&1; then \
-		uv run uvicorn main:app --host $$HOST --port $$PORT --reload; \
+		uv run uvicorn main:app --host $$HOST --port $$PORT --reload --log-config logging.yaml; \
 	else \
-		uvicorn main:app --host $$HOST --port $$PORT --reload; \
+		uvicorn main:app --host $$HOST --port $$PORT --reload --log-config logging.yaml; \
 	fi
 
 # 生产模式启动
@@ -108,9 +108,9 @@ start:
 	if [ -z "$$HOST" ]; then HOST=0.0.0.0; fi; \
 	if [ -z "$$PORT" ]; then PORT=8000; fi; \
 	if command -v uv >/dev/null 2>&1; then \
-		uv run uvicorn main:app --host $$HOST --port $$PORT; \
+		uv run uvicorn main:app --host $$HOST --port $$PORT --log-config logging.yaml; \
 	else \
-		uvicorn main:app --host $$HOST --port $$PORT; \
+		uvicorn main:app --host $$HOST --port $$PORT --log-config logging.yaml; \
 	fi
 
 # 停止服务

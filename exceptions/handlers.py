@@ -18,7 +18,7 @@ async def http_exception_handler(request: Request, exc: StarletteHTTPException):
         data=None,
         message=exc.detail or "请求错误",
     )
-    return JSONResponse(status_code=exc.status_code, content=response_data.model_dump())
+    return JSONResponse(status_code=200, content=response_data.model_dump())
 
 
 # 捕获 FastAPI 422 验证错误
@@ -46,7 +46,7 @@ async def database_exception_handler(request: Request, exc: Exception):
             data=None,
             message="请求的数据不存在",
         )
-        return JSONResponse(status_code=404, content=response_data.model_dump())
+        return JSONResponse(status_code=200, content=response_data.model_dump())
 
     elif isinstance(exc, IntegrityError):
         response_data = ResponseSchema(
@@ -63,6 +63,7 @@ async def database_exception_handler(request: Request, exc: Exception):
             message=f"数据验证错误: {str(exc)}",
         )
         return JSONResponse(status_code=200, content=response_data.model_dump())
+    return JSONResponse(status_code=500, content=str(exc))
 
 
 # 捕获 Python 所有未处理异常
