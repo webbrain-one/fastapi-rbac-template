@@ -8,19 +8,50 @@ from tortoise import fields
 from tortoise.expressions import Q
 
 # 定义泛型类型
-ModelType = TypeVar("ModelType", bound="SQLModel")
+ModelType = TypeVar("ModelType")
 
 
 # 查询参数类
 class QueryParams(BaseModel):
-    page: int = Query(1, ge=1, description="页码")
-    page_size: int = Query(10, ge=1, le=100, description="每页数量")
-    sort: Optional[str] = Query(
-        None, description="排序字段，格式: field1,-field2 表示field1升序，field2降序"
+    page: Optional[int] = Query(
+        default=1, ge=1, description="页码：默认为1，必须为≥1的整数。示例：?page=2"
     )
-    search: Optional[str] = Query(None, description="搜索关键词")
+    page_size: Optional[int] = Query(
+        default=10,
+        ge=1,
+        le=100,
+        description="每页条数：默认为10，范围1-100。示例：?page_size=20",
+    )
+    sort: Optional[str] = Query(
+        default=None,
+        description="""
+        排序规则：格式为「字段名+符号」（无符号=升序，-=降序），多字段用逗号分隔。
+        示例：?sort=create_time,-id → 按create_time升序、id降序排列
+        """,
+    )
+    search: Optional[str] = (
+        Query(
+            default=None,
+            description="""
+        1. 搜索：直接传关键词（会对预设的可搜索字段进行模糊匹配）
+           示例：?search=张三 → 搜索所有含"张三"的记录
+           
+        2. 过滤：按「字段__操作符=值」格式传参，支持多条件（用&连接）
+           常用操作符：
+           - __contains: 包含（字符串模糊匹配）
+           - __lte: 小于等于（数字/日期）
+           - __gte: 大于等于（数字/日期）
+           - __gt: 大于（数字/日期）
+           - __lt: 小于（数字/日期）
+           
+           示例：
+           ?search=张三&age__gte=18 → 姓名含"张三"且年龄≥18
+           ?create_time__gte=2023-01-01 → 创建时间在2023-01-01之后
+        """,
+        ),
+    )
 
-    filters: Dict[str, Any] = {}
+    filters: dict[str, Any] = {}
 
     @classmethod
     @field_validator("filters", mode="before")
@@ -37,10 +68,41 @@ class QueryParams(BaseModel):
 
 def get_list_params(
     request: Request,
-    page: int = Query(1, ge=1),
-    page_size: int = Query(10, ge=1, le=100),
-    sort: Optional[str] = Query(None),
-    search: Optional[str] = Query(None),
+    page: Optional[int] = Query(
+        default=1, ge=1, description="页码：默认为1，必须为≥1的整数。示例：?page=2"
+    ),
+    page_size: Optional[int] = Query(
+        default=10,
+        ge=1,
+        le=100,
+        description="每页数量：默认为10，范围1-100。示例：?page_size=20",
+    ),
+    sort: Optional[str] = Query(
+        default=None,
+        description="""
+        排序规则：格式为「字段名+符号」（无符号=升序，-=降序），多字段用逗号分隔。
+        示例：?sort=create_time,-id → 按create_time升序、id降序排列
+        """,
+    ),
+    search: Optional[str] = Query(
+        default=None,
+        description="""
+        1. 搜索：直接传关键词（会对预设的可搜索字段进行模糊匹配）
+           示例：?search=张三 → 搜索所有含"张三"的记录
+           
+        2. 过滤：按「字段__操作符=值」格式传参，支持多条件（用&连接）
+           常用操作符：
+           - __contains: 包含（字符串模糊匹配）
+           - __lte: 小于等于（数字/日期）
+           - __gte: 大于等于（数字/日期）
+           - __gt: 大于（数字/日期）
+           - __lt: 小于（数字/日期）
+           
+           示例：
+           ?search=张三&age__gte=18 → 姓名含"张三"且年龄≥18
+           ?create_time__gte=2023-01-01 → 创建时间在2023-01-01之后
+        """,
+    ),
 ) -> QueryParams:
     # 提取所有查询参数
     params = dict(request.query_params)
@@ -192,7 +254,13 @@ class QueryBuilder:
         elif isinstance(field_obj, fields.DatetimeField):
             if isinstance(value, str):
                 # 支持 ISO 格式日期时间
-                return datetime.fromisoformat(value)
+                dt = datetime.fromisoformat(value)
+                # 如果是 naive datetime，添加系统时区
+                if dt.tzinfo is None:
+                    from config import settings
+
+                    dt = dt.replace(tzinfo=settings.tz)
+                return dt
             return value
 
         # 处理 JSON 类型

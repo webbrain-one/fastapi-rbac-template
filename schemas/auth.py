@@ -1,11 +1,9 @@
 from datetime import datetime
 from typing import Optional
-from fastapi.openapi.models import OAuthFlows as OAuthFlowsModel
-from fastapi import Request, HTTPException
-from fastapi.security import OAuth2
+
 from pydantic import BaseModel, Field
-from fastapi.security.utils import get_authorization_scheme_param
-from starlette import status
+
+from core.pydantic import BaseResponse
 
 
 class UserCreate(BaseModel):
@@ -38,8 +36,7 @@ class Token(BaseModel):
     token_type: str = "bearer"
 
 
-class UserResponse(BaseModel):
-    id: int = Field(..., description="用户ID")
+class UserResponse(BaseResponse):
     username: Optional[str] = Field(None, description="用户名")
     nickname: Optional[str] = Field(None, description="昵称")
     avatar: Optional[str] = Field(None, description="头像")
@@ -47,6 +44,3 @@ class UserResponse(BaseModel):
     is_active: bool = Field(default=True, description="是否激活")
     is_staff: bool = Field(default=False, description="是否在职(登录后台)")
     last_login: Optional[datetime] = Field(None, description="最后登录时间")
-
-    class Config:
-        from_attributes = True

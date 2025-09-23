@@ -1,7 +1,7 @@
-from datetime import datetime
 from typing import List, Optional
 from pydantic import BaseModel, Field
 
+from core.pydantic import BaseResponse
 from schemas.permission import PermissionResponse
 from schemas.role import RoleResponse
 
@@ -10,15 +10,11 @@ class UserRoleRequest(BaseModel):
     role_ids: List[int] = Field(..., description="角色ID列表")
 
 
-class UserRoleResponse(BaseModel):
+class UserRoleResponse(BaseResponse):
     id: int = Field(..., description="用户角色关联ID")
     user_id: int = Field(..., description="用户ID")
     role: RoleResponse = Field(..., description="角色信息")
     is_active: bool = Field(..., description="是否启用")
-    created_at: Optional[datetime] = Field(None, description="创建时间")
-
-    class Config:
-        from_attributes = True
 
 
 class UserWithRolesResponse(BaseModel):

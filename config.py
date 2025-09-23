@@ -39,6 +39,7 @@ class Settings:
     # 时区配置
     TIMEZONE = "Asia/Shanghai"
     tz = ZoneInfo(TIMEZONE)
+    DATETIME_FORMAT: str = "%Y-%m-%d %H:%M:%S"
 
 
 settings = Settings()
