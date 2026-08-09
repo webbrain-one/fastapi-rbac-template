@@ -1,3 +1,5 @@
+
+
 # FastAPI RBAC 权限管理模板
 
 [![Python](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)
@@ -281,9 +283,9 @@ make test           # 运行测试
 make format         # 格式化代码
 make lint           # 代码检查
 make clean          # 清理临时文件
-make db-init        # 初始化数据库"
-make db-migrate     # 运行数据库迁移"
-make db-upgrade     # 应用迁移到数据库"
+make db-init        # 初始化数据库
+make db-migrate     # 运行数据库迁移
+make db-upgrade     # 应用迁移到数据库
 ```
 
 ### 操作日志功能
